@@ -1,0 +1,10 @@
+# Sony firmware and anything derived from it: never commit
+/firmware/
+# Upstream tools, fetched by tools/bootstrap.sh
+/third_party/
+.venv/
+__pycache__/
+.pio/
+.DS_Store
+# Camera answers can contain the Wi-Fi name
+/probe*.txt
