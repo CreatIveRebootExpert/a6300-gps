@@ -10,3 +10,6 @@ __pycache__/
 /probe*.txt
 a6300-backup/
 /camera/*/build/
+
+# Photos of the camera (contain GPS coordinates)
+/shoe/

@@ -6,6 +6,10 @@ The camera sends numbered lines on pin 11. A resistor carries them back into pin
 
 `shoetest` has been tested in an emulator with a simulated port, but not yet on a camera.
 
+![Contact positions in the camera shoe and on the plug](shoe-contacts.svg)
+
+The spacing is not published. Photos of this camera give about 0.49 mm, so most likely 0.5 mm.
+
 ## Part A: without a connector
 
 Do this now. It shows that the port opens, and gives the comparison value.
@@ -37,9 +41,9 @@ Expected: `bytes sent 2500` and `NOTHING RECEIVED`. If the link is reported as w
 
 ## Part B: with the link
 
-You need a Multi Interface Shoe plug, for example from a broken accessory. **Check that contacts 11 and 12 are really fitted**, because many accessories leave out the ones they don't use.
+Either print the [test plug](../hardware/shoe-plug/README.md), which has only contacts 11 and 12, or use a Multi Interface Shoe plug, for example from a broken accessory. **Check that contacts 11 and 12 are really fitted**, because many accessories leave out the ones they don't use.
 
-1. Solder **1 kΩ between contacts 11 and 12** of the plug. Don't hold a loose resistor against the contacts in the camera: they are tiny and close together, and a slip could short pin 17 (battery voltage) to a processor pin. Connect nothing else, and insulate contact 17, which can carry battery voltage.
+1. Connect **1 kΩ between contacts 11 and 12** of the plug. Don't hold a loose resistor against the contacts in the camera: they are tiny and close together, and a slip could short pin 17 (battery voltage) to a processor pin. Connect nothing else. On a ready-made plug, insulate contact 17, which can carry battery voltage.
 2. Check with the multimeter: about 1 kΩ between 11 and 12, and no connection from either to any other contact.
 3. Switch the camera off, take the battery out, insert the plug, and put the battery back. The program in `/tmp` is now gone, so repeat steps 2–4 of part A with the plug in place.
 
