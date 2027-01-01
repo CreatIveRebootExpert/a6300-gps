@@ -42,8 +42,46 @@ Other wireless modes were not tested, and no other ports were tried. A hidden wa
 | The shoe library has the same code and data on both cameras | Verified |
 | The a6300 reacts to these IDs (ID3, ID1, ID2): 050405, 050505, 050404, 010505 (flash), 050201, 050402, 050403, 050501, 050301 | Verified |
 | None of them leads to GPS code | Inferred; not every path was followed |
-| The shoe's port table (`0x01120005`) is empty and the shared-line pins are unassigned | Verified |
-| The shoe connector has GPS serial pins (8–12 and 16) | Published; see [phase2-camera.md](phase2-camera.md) |
+| The shoe's port table (`0x01120005`) is empty | Verified |
+| Of the seven shared-line pin pairs (`0x00f904a6`–`b1`, `0x00f90365`/`66`), six are unassigned. The seventh is assigned to the reset line of the internal Wi-Fi chip on the a6300 | Verified |
+
+### Wiring
+
+From Sony's service manual for the a6300 (level 3, "ILCE-6300/6300L/6300M_L3"), sheets SY-1066 (11/31), SY-1066 (23/31) and ST-1035 (3/3). Everything in this table is **Published** and not yet measured.
+
+| Shoe pin | Wired to | Use for us |
+|---|---|---|
+| 11 (TXD, camera out) | Main processor, `UART2_TXD` | Camera to module |
+| 12 (RXD, camera in) | Main processor, `UART2_RXD` | Module to camera |
+| 9 (CTS, camera out), 10 (RTS, camera in) | Main processor, `UART2_CTS`/`UART2_RTS` | Not needed |
+| 8 (GPS power control) | **Nothing** | None |
+| 13 (logic supply) | **Nothing** | **No 3.15 V supply from the shoe** |
+| 14, 16 | Audio line out, left and right. Not a GPS reset on this camera | Leave open |
+| 17 (battery voltage) | Transistor switch, controlled by the processor | Possible supply |
+| 1, 2, 3 | Accessory ID 3, 2, 1 | Selects the accessory type |
+
+The sheets show no parts between the processor and pins 9–12, so there is probably little protection. The internal Wi-Fi chip has its own lines and does not share the shoe's.
+
+### Serial port in the firmware
+
+| Finding | Status |
+|---|---|
+| The kernel enables hardware serial ports 0 and 2 (`cfg.uart=5`, also in the camera's own backup). Port 2 becomes `/dev/ttyAM1` | Verified |
+| `/dev/ttyAM1` is the port Sony's GPS driver uses. Nothing else that uses it was found | Verified / inferred |
+| The firmware's port 2 is the manual's `UART2`, so `/dev/ttyAM1` ends at shoe pins 11 and 12 | Inferred |
+| The processor pins are switched to serial use, not general-purpose use | **Open**; [shoe-test.md](shoe-test.md) answers it |
+| The signal level is about 3.15 V | Inferred from the processor's supply; measure it |
+| The recorder program answers a factory command named `MI_UART_LOOPBACK`, so Sony probably tests a serial link here in the factory | Inferred |
+
+**Decision:** the shoe is the link to the module. No firmware change is known to be needed. If the test fails because of the pin mode, try changing the mode from RAM before considering a flash.
+
+### Power from the shoe
+
+| Finding | Status |
+|---|---|
+| Setting `0x007c0015` lists the accessories that get battery voltage on pin 17. Only one ID the camera knows is on it: 050405 (ID1 22 kΩ, ID2 and ID3 to ground) | Verified |
+| A module with that ID would be powered by the camera | Inferred |
+| What else the camera does with that ID (audio input, flash display, power saving) | Open |
 
 ## How a position gets into a photo
 

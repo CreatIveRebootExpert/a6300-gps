@@ -1,7 +1,7 @@
 # Phase 2: steps at the camera
 
 Parts 1 and 2 are **done** (2027-01-01): the camera does not offer the position command, and the backup is complete except for three empty bootloader files. Continue with the [position test](position-test.md).
-**Don't buy the shoe connector yet.**
+You can now buy the shoe connector. See [shoe-test.md](shoe-test.md) for what it must have.
 
 ## 1. Wi-Fi test (done, kept for reference)
 
@@ -108,26 +108,26 @@ Leaving with `exit` also makes the camera save its own settings store. We don't 
 
 Keep Sony's 2.01 updater as well. Whether it will reinstall 2.01 over 2.01 is unconfirmed. Check that before the first flash.
 
-## 3. Shoe breakout (only if we use the shoe)
+## 3. Shoe breakout
 
-With route A dropped, the shoe is mainly interesting as a **power source**. The pinout below is published by others and untested on the a6300.
+The shoe is the planned link to the module: pins 11 and 12 are a serial port of the main processor. Wiring details are in [findings.md](findings.md), and the first test is in [shoe-test.md](shoe-test.md). Nothing here has been measured yet.
 
 | Pin | Published function | Breakout connection |
 |---|---|---|
 | 1, 2, 3 | Accessory ID 3, 2, 1 | Leave open |
 | 7, 15 | Signal ground | Ground |
-| 8 | GPS power control | 1 kΩ to test point |
+| 8 | Not connected on the a6300 | Leave open |
 | 9 | GPS CTS, camera output | 1 kΩ to test point |
 | 10 | GPS RTS, camera input | 1 kΩ to test point |
 | 11 | GPS TXD, camera output | 1 kΩ to test point |
 | 12 | GPS RXD, camera input | 1 kΩ to test point |
-| 13 | Logic supply, 3.15 V, switched | 1 kΩ to test point |
-| 16 | GPS reset, camera output | 1 kΩ to test point |
+| 13 | Not connected on the a6300 | Leave open |
+| 14, 16 | Audio line out on the a6300 | Leave open |
 | 17 | Battery, 6.1–8.4 V, 1.6 A fuse | 10 kΩ to test point |
 | 21 | Power ground | Power ground |
 | 23, 24 | Frame ground | Leave open |
 
-Pins 8–12, 14 and 16 are reported to be shared with the camera's Wi-Fi chip. Driving them could disturb Wi-Fi.
+On the a6300 these pins are not shared with the internal Wi-Fi chip.
 
 Before connecting it:
 
@@ -138,7 +138,7 @@ Before connecting it:
 Then **measure only; drive nothing**:
 
 1. Connect scope ground to pin 7, using a 10× probe.
-2. Record pins 13 and 17 with the camera off, starting, on, asleep and turning off.
-3. Record the idle level of pins 8–12 and 16 in the same states, with Wi-Fi off and then on.
+2. Record pin 17 with the camera off, starting, on, asleep and turning off.
+3. Record the idle level of pins 9–12 in the same states.
 
 The series resistors allow voltage readings only, not powering a module. How much current pin 17 may supply is a separate question for after these measurements.

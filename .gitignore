@@ -9,4 +9,4 @@ __pycache__/
 # Camera answers can contain the Wi-Fi name
 /probe*.txt
 a6300-backup/
-/camera/gpstest/build/
+/camera/*/build/
