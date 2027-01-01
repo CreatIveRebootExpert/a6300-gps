@@ -98,3 +98,17 @@ Each starts as a test in RAM:
 ## Reproducing
 
 `tools/bootstrap.sh --sibling` fetches and unpacks both updates. `tools/settings_dump.py` reads the default settings and `tools/shoe_table.py` the shoe IDs. Sony's files stay out of git.
+
+## Camera build (from the backup, 2027-01-01)
+
+The test camera runs build `36134_07.2018061901` (June 2018). Sony's 2.01 updater contains the older build `36134_06.2017112401` (November 2017). We found no newer a6300 updater than 2.01.
+
+| Compared with the 2.01 updater | Result | Status |
+|---|---|---|
+| `av-cam.bin` (still recorder) and `vmlinux.bin` | Identical | Verified |
+| `libObj.so` (holds `PsmGps`) | Rebuilt and 8 bytes shorter. Same GPS strings, but addresses must be found again | Verified |
+| `nflasha15`, `nflasha16` | Same file lists; 16 and 113 files changed | Verified |
+| `nflasha5` (memory snapshot) | Different: 1554 chunks instead of 1635 | Verified |
+
+- Build camera patches from the camera's own backup, not from the 2.01 updater.
+- Reinstalling 2.01 would install an older build, and Sony's updater may refuse it. Restoring from the backup is untested.
