@@ -1,7 +1,7 @@
 # Phase 1 findings: can the a6300 take a position?
 
 Basis: Sony's official updaters for the ILCE-6300 (2.01) and, as a camera with built-in GPS, the DSC-HX400V (2.10).
-Everything here comes from reading firmware files. The one exception is the Wi-Fi test on 2027-01-01, marked **Camera**.
+Most of this comes from reading firmware files. Results from the real camera are marked **Camera**.
 
 - **Verified**: read directly in code or data, or checked by running something.
 - **Inferred**: a conclusion from that evidence which could still be wrong.
@@ -12,7 +12,7 @@ Everything here comes from reading firmware files. The one exception is the Wi-F
 
 1. **Route A (plug in a GPS accessory) is dropped.** The a6300 contains Sony's GPS driver, but it is switched off, its pins are not assigned, and no GPS accessory ID was found.
 2. **The Wi-Fi command (route W) was tested on the camera and is dropped.** The server that knows `setLocationInfo` was not running in either mode tested.
-3. **Route B (patched firmware) is next.** The photo recorder still has its GPS code and asks an internal service for the position, so that is where to supply it. Tests start in RAM, after a full backup.
+3. **Route B (supply the position inside the camera) is next.** The photo recorder still has its GPS code and asks an internal service for the position. That service can be given one from RAM, **without patching or flashing**. **Confirmed on the camera: photos carry the position.** See [position-test.md](position-test.md).
 4. **Route C (tag photos after shooting) stays the fallback.**
 
 ### Wi-Fi test results
@@ -62,7 +62,7 @@ Other wireless modes were not tested, and no other ports were tried. A hidden wa
 | `orb-server` is started by a built-in remote-control object (`ObjRemote` in `libObj.so`). Neither mode tested started it | Verified / Camera |
 | It is listed only if the camera's capability list contains `0x23`. What sets that on an a6300 is unknown | Verified / open |
 | An accepted position is sent as command `0x3000` to queue `0x010804f4`. If delivery fails, the handler returns −9 | Verified |
-| No receiver for that queue was found in the a6300 firmware. Searched: libraries, kernel, recorder and the memory snapshot. A few dozen queue registrations could not be resolved, so one may still exist | Open |
+| No receiver for that queue (`0x010804f4`) was found in the a6300 firmware. Searched: libraries, kernel, recorder and the memory snapshot. A few dozen queue registrations could not be resolved, so one may still exist | Open |
 | The HX400V has no such command in the libraries checked | Verified |
 
 ### Message format
@@ -87,13 +87,65 @@ Verified in the parser unless marked:
 | Partition `nflasha5` is a warm-boot snapshot of memory (about 199 MB unpacked) and includes loaded `libObj.so` code | Verified |
 | A patched library may therefore have no effect, or clash with the snapshot, unless the snapshot is rebuilt or bypassed | Inferred; **must be solved before any route B flash** |
 
-## Route B candidates, if needed
+## Supplying a position from RAM
 
-Each starts as a test in RAM:
+Basis: `libObj.so` and the memory snapshot from the camera's own backup. Addresses are for build `36134_07.2018061901`.
 
-1. Inject a position into `PsmGps`, using the record format above.
-2. Answer queue `0x00a00214` with our own daemon.
-3. Enable the GPS driver and replace `/dev/ttyAM1` with a source of NMEA data.
+| Finding | Status |
+|---|---|
+| `PsmGps` in `libObj.so` contains a GPS emulator with its own queue, `0x00a10322`. An emulated fix goes through the same code as a real one | Verified |
+| It works with the GPS driver switched off (`0x01080019` = 0), so that setting stays untouched | Verified offline |
+| The power state must be 0 for a fix to be accepted. Normally it is 3 | Verified offline |
+| The position is withheld if setting `0x00a10019` is 2. On this camera it is 0 | Verified |
+| All these queues accept **synchronous** messages only. Sony's `ulogio uipc` command sends asynchronously, so it cannot be used | Verified in the kernel module |
+| A synchronous message to a queue without a receiver returns `0xfffffc04` and does not hang | Verified in the kernel module |
+| A fix can make the camera **change its time zone** (Area Setting). See below | Verified offline |
+| No settings are written during set or clear | Verified offline |
+
+### Messages
+
+Little-endian. Offsets are from the start of the message.
+
+| Queue | Purpose | Layout |
+|---|---|---|
+| `0x00a00212` | Power | 16 bytes. Result at 0 (32 bits), state at 8: 0 on, 3 off |
+| `0x00a10322` | Emulator | Command at 0 (16 bits), argument at 2. Commands: 0 disable, 1 enable, 2 position, `0x5a` clear (send it with arguments 0 and 1). No result is returned |
+| `0x00a10322`, command 2 | Position | 24 bytes. Satellites at 2 (more than 3 gives a 3D fix), latitude at 4 and longitude at 8 (signed, 10⁻⁷ degrees), altitude at 12 (metres), 1 at 16 |
+| `0x00a00214` | The recorder's query | `0x5b0` bytes. Result at 0, `0x1001` at 4, record from `0x1c` |
+| `0x0090013d` | Read clock and zone | `0x28` bytes, sent with `osal_snd_sync_direct`. Size at 0, 2 at `0x10`, result at `0x12`, clock at `0x14` (status at `0x1c`), zone in minutes at `0x1e`, daylight saving at `0x20`, zone status at `0x22` |
+
+Record fields, from the start of the record: valid `0x00`; south `0x0c`; latitude degrees, minutes and seconds (numerator, denominator) at `0x0e`, `0x10`, `0x14`, `0x16`; east `0x24`; longitude at `0x26`, `0x28`, `0x2c`, `0x2e`; below sea level `0x39`; altitude at `0x3c`, `0x3e`; GPS time valid `0x2bc`.
+
+### Time zone side effect
+
+After a fix, `GpsAutoZoneAdjust` looks up the zone at the position and at four points around it. If none equals the camera's zone, it sets the zone found at the position. It does this only while setting `0x01070140` is 0 (as on this camera) and the clock status is 0 or 1.
+
+- German coordinates with the zone at UTC+1 cause no change (8 places tested; daylight saving tested for Berlin).
+- `gpstest` refuses coordinates more than 40 minutes of solar time away from the camera's zone. That is an approximation, so it also compares the zone afterwards and reports a change.
+- **For the finished product this is open**: a traveller's camera would change zone by itself, which may or may not be wanted.
+
+### Offline test
+
+`camera/gpstest` ran in a CPU emulator against the camera's own GPS code, with the camera's memory snapshot and settings.
+
+- Set, read back through the recorder's query, and clear all work, for north/south and east/west.
+- With the power message dropped on purpose, it reports that the position was not accepted and clears.
+- **Not covered**: writing EXIF, the real clock service, thread timing, and whether the program survives leaving the app. Semaphores and other services were replaced by stand-ins.
+
+### Camera tests (2027-01-01): passed
+
+| Finding | Status |
+|---|---|
+| With a position set by `gpstest run`, the camera writes it into its own photos in normal shooting (P mode): ARW and JPEG, single shots and continuous shooting. 5 of 5 shots carried the exact test coordinate and altitude | Camera |
+| This needs no patch, no flashing and no changed GPS setting | Camera |
+| A photo taken about three minutes earlier has no GPS data | Camera |
+| The position survives closing the app, which stops Wi-Fi and Telnet | Camera |
+| Two earlier runs gave no GPS data. In the second, the log began after the photos were taken. Why the first failed is unknown | Camera / open |
+| GPS date and time are missing, because the emulator supplies none | Camera |
+| Speed, track and DOP are written as 0, although they are unknown | Camera; to be fixed or left out |
+| Behaviour after sleep, power off and a battery change | Open |
+
+Alternatives that are no longer needed: to answer the recorder's queue ourselves, or to enable the GPS driver and replace `/dev/ttyAM1` with a source of NMEA data.
 
 ## Reproducing
 
@@ -110,5 +162,6 @@ The test camera runs build `36134_07.2018061901` (June 2018). Sony's 2.01 update
 | `nflasha15`, `nflasha16` | Same file lists; 16 and 113 files changed | Verified |
 | `nflasha5` (memory snapshot) | Different: 1554 chunks instead of 1635 | Verified |
 
+- The bootloader backup is incomplete: `boot2`–`boot4` are empty in both copies. The tool ignores read errors, so the cause is unknown. We never write the bootloader.
 - Build camera patches from the camera's own backup, not from the 2.01 updater.
 - Reinstalling 2.01 would install an older build, and Sony's updater may refuse it. Restoring from the backup is untested.

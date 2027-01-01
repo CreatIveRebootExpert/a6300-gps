@@ -1,6 +1,6 @@
 # Phase 2: steps at the camera
 
-Part 1 is **done** (2027-01-01): the camera does not offer the position command. Continue with part 2, the backup.
+Parts 1 and 2 are **done** (2027-01-01): the camera does not offer the position command, and the backup is complete except for three empty bootloader files. Continue with the [position test](position-test.md).
 **Don't buy the shoe connector yet.**
 
 ## 1. Wi-Fi test (done, kept for reference)
@@ -46,7 +46,7 @@ Send back `probe.txt` and the `exiftool` output. `probe.txt` can contain the cam
 
 The updater shell restarts the camera in update mode and runs from there. According to its authors, it leaves the installed firmware untouched. It lists the ILCE-6300 as supported.
 
-**Use a Windows PC, not macOS.** On macOS the tool needs Sony kernel extensions to reach the camera in update mode, and without them it stops with "Access denied". On Windows it uses the built-in USB drivers. These steps have not been tried with a camera yet.
+**Use a Windows PC, not macOS.** On macOS the tool needs Sony kernel extensions to reach the camera in update mode, and without them it stops with "Access denied". On Windows it uses the built-in USB drivers. These steps worked on the test camera.
 
 ### Set up the PC (once)
 
