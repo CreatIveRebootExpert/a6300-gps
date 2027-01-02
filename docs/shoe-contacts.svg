@@ -121,19 +121,22 @@
 <text x="500" y="717" font-size="14" text-anchor="middle" font-weight="bold" fill="#222">▼ FRONT EDGE (towards the lens). Only 11 and 12 get metal; leave every other position bare plastic.</text>
 <text x="40" y="765" font-size="18" text-anchor="start" font-weight="bold" fill="#222">C. Printed tongue with two copper strands (cross-section, strongly enlarged)</text>
 <text x="40" y="788" font-size="14" text-anchor="start" font-weight="normal" fill="#222">Plug upside down as in B. The thin tongue slides over the contact ledge in the camera.</text>
-<path d="M110 950V860H254V890H338V860H394V890H478V860H530V950Z" fill="#444" stroke="#222" stroke-width="1.5"/>
-<circle cx="296" cy="855" r="35" fill="#e08a3c" stroke="#222" stroke-width="1.5"/>
-<text x="296" y="861" font-size="17" text-anchor="middle" font-weight="bold" fill="#222">11</text>
-<circle cx="436" cy="855" r="35" fill="#e08a3c" stroke="#222" stroke-width="1.5"/>
-<text x="436" y="861" font-size="17" text-anchor="middle" font-weight="bold" fill="#222">12</text>
-<path d="M296 817V809H436V817" fill="none" stroke="#222" stroke-width="1.5"/>
-<text x="366" y="804" font-size="14" text-anchor="middle" font-weight="normal" fill="#222">0.5 mm</text>
-<text x="320" y="970" font-size="13" text-anchor="middle" font-weight="normal" fill="#222">printed tongue: grooves 0.4 mm wide, 0.2 mm of plastic between them</text>
-<text x="570" y="835" font-size="14" text-anchor="start" font-weight="normal" fill="#222">• One bare 0.25 mm strand per groove.</text>
-<text x="570" y="858" font-size="14" text-anchor="start" font-weight="normal" fill="#222">• Each stands out about 0.1 mm and</text>
-<text x="570" y="881" font-size="14" text-anchor="start" font-weight="normal" fill="#222">   touches one camera contact.</text>
-<text x="570" y="904" font-size="14" text-anchor="start" font-weight="normal" fill="#222">• A whole 1.5 mm² wire is 1.4 mm thick</text>
-<text x="570" y="927" font-size="14" text-anchor="start" font-weight="normal" fill="#222">   and would cover three contacts.</text>
+<path d="M110 950V860H254V896H478V860H530V950Z" fill="#444" stroke="#222" stroke-width="1.5"/>
+<circle cx="296" cy="861" r="35" fill="#e08a3c" stroke="#222" stroke-width="1.5"/>
+<text x="296" y="867" font-size="17" text-anchor="middle" font-weight="bold" fill="#222">11</text>
+<circle cx="366" cy="861" r="35" fill="#cfe3f5" stroke="#222" stroke-width="1.5"/>
+<text x="366" y="867" font-size="17" text-anchor="middle" font-weight="bold" fill="#222"></text>
+<circle cx="436" cy="861" r="35" fill="#e08a3c" stroke="#222" stroke-width="1.5"/>
+<text x="436" y="867" font-size="17" text-anchor="middle" font-weight="bold" fill="#222">12</text>
+<text x="366" y="865" font-size="13" text-anchor="middle" font-weight="normal" fill="#222">spacer</text>
+<path d="M296 821V813H436V821" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="366" y="808" font-size="14" text-anchor="middle" font-weight="normal" fill="#222">0.5 mm</text>
+<text x="320" y="970" font-size="13" text-anchor="middle" font-weight="normal" fill="#222">printed tongue with one groove, 0.8 mm wide</text>
+<text x="570" y="835" font-size="14" text-anchor="start" font-weight="normal" fill="#222">• Two bare 0.25 mm copper strands.</text>
+<text x="570" y="858" font-size="14" text-anchor="start" font-weight="normal" fill="#222">• Between them 0.25 mm fishing line:</text>
+<text x="570" y="881" font-size="14" text-anchor="start" font-weight="normal" fill="#222">   it insulates and sets the spacing.</text>
+<text x="570" y="904" font-size="14" text-anchor="start" font-weight="normal" fill="#222">• They stand out about 0.1 mm and</text>
+<text x="570" y="927" font-size="14" text-anchor="start" font-weight="normal" fill="#222">   touch the camera contacts.</text>
 <text x="570" y="950" font-size="14" text-anchor="start" font-weight="normal" fill="#222">• 1 kΩ resistor outside, on top.</text>
 <rect x="40" y="1000" width="18" height="18" fill="#1a9850" stroke="#222" stroke-width="1.5" rx="0" />
 <text x="68" y="1014" font-size="14" text-anchor="start" font-weight="normal" fill="#222">needed for the test: 11 and 12</text>

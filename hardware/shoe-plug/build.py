@@ -3,8 +3,8 @@
 
 Axes while modelling: x = pin 1 towards pin 21 (pin 11 at 0), y = towards the lens
 (0 = centre of the round flash contact), z = up (0 = shoe floor). Millimetres.
-The STL files are turned so that the part lies on its pin-1 side: 0.1 mm layers
-then form the 0.5 mm contact spacing exactly.
+The STL files are turned so that the part lies on its pin-1 side: no part
+of the contact area then hangs in free air.
 
 Usage: python3 build.py      (needs solidcraft-cli)
 """
@@ -20,9 +20,9 @@ BACK, NECK_FRONT, STOP = -8.0, 7.3, 7.9
 TONGUE = 1.6     # reach of the tongue beyond the stop, over the contact ledge
 PITCH = 0.5      # contact spacing, estimated 0.49 from photos
 SHIFT = 0.0      # move both wires sideways; + is towards pin 21 (steps of 0.1)
-GROOVE = 0.4     # groove width for a 0.25 mm strand; widened away from the other pin
-RIB = 0.2        # plastic between the two grooves
-HOLE = 1.2       # square holes up through the handle
+GROOVE = 0.8     # one groove for strand + 0.25 mm spacer thread + strand
+HOLE = 1.2       # width of the holes up through the handle
+NOSE = 0.4       # bevel at the tip, so the strand ends point away from the contacts
 SINK = 0.15      # groove depth, so the strand stands out about 0.1
 VARIANTS = {0: 0.8, 1: 1.0}   # marks on top: height of the tongue's underside
 CH = 0.3
@@ -49,22 +49,20 @@ def commands(marks, under):
     # the slanted side is self-supporting when printed on the pin-1 side
     c += polygon("Tongue", "XY", under, [(-2 - TONGUE - .5, STOP - .5), (-2, tip), (2, tip), (2, STOP - .5)], FOOT - under, "join")
     g = under + SINK
+    # Printed on the pin-1 side, +x is up. Nothing below may have a flat roof there.
     mid = PITCH / 2 + SHIFT
-    box = lambda name, lo, hi: {"command": "solid.box", "params": {
-        "corner": [round(v, 4) for v in lo], "length": round(hi[0] - lo[0], 4), "width": round(hi[1] - lo[1], 4),
-        "height": round(hi[2] - lo[2], 4), "operation": "cut", "name": name}}
-    # open trench under the foot: the strands are laid in from below
-    c.append(box("Trench", (mid - 1.75, 3.0, -1), (mid + 1.75, STOP + 1, under)))
-    for pin, side, y in ((11, -1, 3.0), (12, 1, 5.0)):
-        span = lambda w: sorted((mid + side * RIB / 2, mid + side * (RIB / 2 + w)))
-        x0, x1 = span(GROOVE)
-        c.append(box(f"Pin {pin} groove", (x0, y, under - .1), (x1, tip + 1, g)))
-        c.append(box(f"Pin {pin} tip slot", (x0, tip - .4, under - .1), (x1, tip + 1, FOOT + .5)))
-        x0, x1 = span(HOLE)
-        c.append(box(f"Pin {pin} hole", (x0, y, under - .1), (x1, y + HOLE, TOP + 1)))
+    z_to_sketch = lambda p: [(x, -z) for x, z in p]
+    # open trench under the foot; its upper wall leans 45 degrees
+    c += polygon("Trench", "XZ", 3.0, z_to_sketch([(mid - 1.75, -1), (mid - 1.75, under), (mid + 1.75, under), (mid + 2.75 + under, -1)]),
+                 STOP + .5 - 3.0, "cut")
+    c += polygon("Nose bevel", "YZ", -5, [(tip - NOSE, under), (tip, under + NOSE), (tip + 1, under + NOSE), (tip + 1, -1), (tip - NOSE, -1)], 10, "cut")
+    c += polygon("Groove", "YZ", mid - GROOVE / 2, [(3.0, -1), (3.0, g), (tip - NOSE, g), (tip + 1, g + NOSE + 1), (tip + 1, -1)], GROOVE, "cut")
+    for pin, x, y in ((11, mid - 1.4, 3.0), (12, mid + .2, 5.0)):      # holes with a pointed roof
+        h = HOLE / 2
+        c += polygon(f"Pin {pin} hole", "XY", under - .1, [(x, y), (x, y + HOLE), (x + h, y + HOLE), (x + 2 * h, y + h), (x + h, y)], TOP + 1 - under, "cut")
     for i in range(marks):
-        c.append({"command": "solid.box", "params": {"corner": [4 + 1.6 * i, BACK - 1, TOP - .6], "length": .8, "width": 5, "height": 2,
-                                                     "operation": "cut", "name": f"Mark {i + 1}"}})
+        x = 4 + 2 * i
+        c += polygon(f"Mark {i + 1}", "XZ", BACK - 1, z_to_sketch([(x, TOP - .6), (x - .6, TOP + .1), (x + .7, TOP + .1)]), 5, "cut")
     return c
 
 

@@ -1,6 +1,6 @@
 # Printed test plug for pins 11 and 12
 
-Carries only the two serial contacts for the [serial link test](../../docs/shoe-test.md). The foot of version 1 has been checked in an a6300 and fits. The wire channels were widened after that, and **the plug has not been tested with strands yet.**
+Carries only the two serial contacts for the [serial link test](../../docs/shoe-test.md). Version 1 has been printed and goes into the shoe of an a6300, and strands can be threaded through it. **Whether the strands touch the camera's contacts has not been tested yet.**
 
 The foot follows ISO 518, the standard for accessory shoes. Sony's contact area is not published. Its dimensions come from photos of one a6300 and are estimates:
 
@@ -20,9 +20,9 @@ Version 1 fitted, so the lowest useful tongue is somewhere at or below 1.0 mm. T
 ## Print
 
 - **Keep the orientation of the file** (lying on its side), with no supports.
-- **Layer height 0.1 mm**, first layer 0.1 or 0.2 mm, no adaptive layers. The layers form the grooves for the two strands.
+- **Layer height 0.1 mm**, first layer 0.1 or 0.2 mm, no adaptive layers. A 0.4 mm nozzle is fine. The only free span is the slot for the camera's rails, a bridge of about 2 mm.
 - Turn on thin walls or the Arachne wall generator, 100 % infill, PETG or PLA.
-- Before printing, check the slicer preview between 9.0 and 10.0 mm height: two separate grooves in the tongue, with two layers of plastic between them.
+- After printing, clean the 0.8 mm groove under the tongue with a needle.
 
 ## Check the fit without wires
 
@@ -30,13 +30,18 @@ Camera off and battery out. Slide the plug in from the back. **Never force it.**
 
 ## Fit the strands
 
-A whole 1.5 mm² copper wire is about 1.4 mm thick and would cover three contacts. Use **single strands of about 0.25 mm** from a flexible cable. Measure one: above 0.3 mm is too thick.
+A whole 1.5 mm² copper wire is about 1.4 mm thick and would cover three contacts. Use **single strands of about 0.25 mm** from a flexible cable, and **fishing line (nylon) of 0.25 mm** as a spacer. Measure all three together side by side: 0.7 to 0.8 mm is right.
 
-1. Straighten two bare strands, each about 5 cm.
+The groove is 0.15 mm deep, so thinner strands disappear in it and may not reach the contacts. If yours are only about 0.13 mm, twist two together and measure again.
+
+No fishing line? Warm a piece of filament and pull it into a thread, then use a part that measures 0.25 mm. Don't use anything that conducts.
+
+1. Straighten two bare strands, each about 5 cm, and cut 2 cm of fishing line.
 2. Turn the plug upside down. In the trench behind the tongue there are two holes, 1.2 mm wide. The one nearer the tongue is for pin 12, the other for pin 11. Push one strand through each until it comes out on top.
-3. Lay each strand forward into its groove under the tongue, and bend the end up into the slot at the tip. Cut it flush. Nothing may stick out.
-4. Pull the strands tight from above. Fix them with a little superglue in the trench and on top. Keep the glue off the part under the tongue, and make sure no strand hangs down out of the trench, because the shoe floor is metal.
-5. Solder 1 kΩ between the two strands at least 1 cm above the plastic, then insulate everything.
+3. Lay strand 11, the fishing line and strand 12 side by side into the groove, without crossing. With the plug upside down and the tongue pointing towards you, pin 11 is on the left. The fishing line must run from the tip to the pin 12 hole, so that the strands can't touch anywhere.
+4. Press the ends down onto the bevel at the tip and cut them flush. Nothing may stick out.
+5. Pull the strands tight from above. Fix them with a little superglue in the trench, at the tip and on top. Keep the middle of the groove under the tongue free of glue, and make sure nothing hangs down out of the trench, because the shoe floor is metal.
+6. Solder 1 kΩ between the two strands at least 1 cm above the plastic, then insulate everything.
 
 Check with a magnifier that the strands don't touch, then with the multimeter: **about 1 kΩ** between them. Near 0 Ω means they touch, so don't insert the plug. Repeat this after every insertion, and check that no strand is loose.
 
