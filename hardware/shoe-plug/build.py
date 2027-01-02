@@ -17,14 +17,16 @@ NECK = 6.05      # half neck width; the standard opening is 12.5 to 12.9
 GAP_TOP = 3.9    # underside of the handle; rails may reach 3.65
 TOP = 10.0       # top of the handle
 BACK, NECK_FRONT, STOP = -8.0, 7.3, 7.9
-TONGUE = 1.6     # reach of the tongue beyond the stop, over the contact ledge
+TIP_LEFT = -1.2  # pin-1 side of the tongue's tip; from there it widens at 45 degrees
 PITCH = 0.5      # contact spacing, estimated 0.49 from photos
 SHIFT = 0.0      # move both wires sideways; + is towards pin 21 (steps of 0.1)
 GROOVE = 0.8     # one groove for strand + 0.25 mm spacer thread + strand
 HOLE = 1.2       # width of the holes up through the handle
 NOSE = 0.4       # bevel at the tip, so the strand ends point away from the contacts
 SINK = 0.15      # groove depth, so the strand stands out about 0.1
-VARIANTS = {0: 0.8, 1: 1.0}   # marks on top: height of the tongue's underside
+# marks on top: height of the tongue's underside, reach of the tongue beyond the stop.
+# The contacts are about 3 mm in (measured with a needle); the bevel takes 0.4 off the reach.
+VARIANTS = {0: (0.8, 3.5), 1: (1.0, 3.5), 2: (1.0, 4.0)}
 CH = 0.3
 
 
@@ -37,7 +39,7 @@ def polygon(name, plane, offset, pts, dist, op):
     ]
 
 
-def commands(marks, under):
+def commands(marks, under, reach):
     foot = [(-HALF + CH, 0), (HALF - CH, 0), (HALF, CH), (HALF, FOOT - CH), (HALF - CH, FOOT)]
     foot_l = [(-HALF + CH, FOOT), (-HALF, FOOT - CH), (-HALF, CH)]
     upper = [(NECK, FOOT), (NECK, GAP_TOP), (HALF - CH, GAP_TOP), (HALF, GAP_TOP + CH), (HALF, TOP),
@@ -45,9 +47,9 @@ def commands(marks, under):
     xz = lambda p: [(x, -z) for x, z in p]          # sketch y is -z on the XZ plane
     c = polygon("Body", "XZ", BACK, xz(foot + upper + foot_l), NECK_FRONT - BACK, "new")
     c += polygon("Foot front", "XZ", NECK_FRONT - 0.5, xz(foot + foot_l), STOP - NECK_FRONT + 0.5, "join")
-    tip = STOP + TONGUE
+    tip = STOP + reach
     # the slanted side is self-supporting when printed on the pin-1 side
-    c += polygon("Tongue", "XY", under, [(-2 - TONGUE - .5, STOP - .5), (-2, tip), (2, tip), (2, STOP - .5)], FOOT - under, "join")
+    c += polygon("Tongue", "XY", under, [(TIP_LEFT - reach - .5, STOP - .5), (TIP_LEFT, tip), (2, tip), (2, STOP - .5)], FOOT - under, "join")
     g = under + SINK
     # Printed on the pin-1 side, +x is up. Nothing below may have a flat roof there.
     mid = PITCH / 2 + SHIFT
@@ -80,12 +82,12 @@ def lay_on_side(src, dst):
 if __name__ == "__main__":
     here = Path(__file__).parent
     with tempfile.TemporaryDirectory() as t:
-        for marks, under in VARIANTS.items():
+        for marks, (under, reach) in VARIANTS.items():
             script, raw = Path(t, "plug.json"), Path(t, "raw.stl")
-            script.write_text(json.dumps({"commands": commands(marks, under)}))
+            script.write_text(json.dumps({"commands": commands(marks, under, reach)}))
             name = f"shoe-plug-{marks}"
             r = subprocess.run(["solidcraft-cli", "run", str(script), "--out", str(raw), "--out", str(here / f"{name}.step")], capture_output=True, text=True)
             if r.returncode:
                 raise SystemExit(r.stdout + r.stderr)
             lay_on_side(raw, here / f"{name}.stl")
-            print(name, "tongue underside", under, "mm")
+            print(name, "tongue underside", under, "mm, reach", reach, "mm")

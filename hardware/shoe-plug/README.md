@@ -1,6 +1,6 @@
 # Printed test plug for pins 11 and 12
 
-Carries only the two serial contacts for the [serial link test](../../docs/shoe-test.md). Version 1 has been printed and goes into the shoe of an a6300, and strands can be threaded through it. **Whether the strands touch the camera's contacts has not been tested yet.**
+Carries only the two serial contacts for the [serial link test](../../docs/shoe-test.md). A first version with a 1.6 mm tongue fitted into the shoe of an a6300, but nothing came back in the link test. The contacts turned out to be about 3 mm in, measured with a needle, so that tongue was too short. **With a longer tongue the strands reach both contacts, and the link test passed.** The contact is not reliable yet: the plug had to be held in the right position.
 
 The foot follows ISO 518, the standard for accessory shoes. Sony's contact area is not published. Its dimensions come from photos of one a6300 and are estimates:
 
@@ -9,13 +9,17 @@ The foot follows ISO 518, the standard for accessory shoes. Sony's contact area 
 | Contact spacing | 0.49 mm (0.5 used) | about 0.01 mm |
 | Pin 11 from the middle of the shoe | 0.2 mm towards pin 1 (0 used) | about 0.2 mm |
 | Height of the contact ends above the shoe floor | 1.0 mm | about 0.3 mm |
+| Distance from the front edge of the foot to the contacts | 3.0 to 3.5 mm, measured with a needle | about 0.5 mm |
 
-Version 1 fitted, so the lowest useful tongue is somewhere at or below 1.0 mm. There are two versions, and the notch on top tells them apart:
+There are three versions. The notches on top tell them apart:
 
-| File | Underside of the tongue | Mark | Use |
-|---|---|---|---|
-| `shoe-plug-1.stl` | 1.0 mm | one notch | known to fit, start here |
-| `shoe-plug-0.stl` | 0.8 mm | none | presses harder; use it if version 1 makes no contact |
+| File | Tongue length | Underside of the tongue | Mark | Use |
+|---|---|---|---|---|
+| `shoe-plug-2.stl` | 4.0 mm | 1.0 mm | two notches | start here |
+| `shoe-plug-1.stl` | 3.5 mm | 1.0 mm | one notch | if version 2 doesn't go in all the way |
+| `shoe-plug-0.stl` | 3.5 mm | 0.8 mm | none | presses harder; use it if the others make no contact |
+
+The last 0.4 mm of the tongue is a bevel, so the strands can only touch up to 3.6 mm (version 2) or 3.1 mm (versions 0 and 1). An old plug with a 1.6 mm tongue can also have one notch, so measure the tongue if in doubt.
 
 ## Print
 
@@ -26,7 +30,7 @@ Version 1 fitted, so the lowest useful tongue is somewhere at or below 1.0 mm. T
 
 ## Check the fit without wires
 
-Camera off and battery out. Slide the plug in from the back. **Never force it.**
+Camera off and battery out. Slide the plug in from the back. **Never force it**: the tongue now reaches the camera's contact springs. The front edge of the foot must end up as far forward as with the old plug. If the tongue stops it earlier, use version 1.
 
 ## Fit the strands
 

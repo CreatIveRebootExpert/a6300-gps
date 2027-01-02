@@ -67,13 +67,22 @@ The sheets show no parts between the processor and pins 9–12, so there is prob
 | Finding | Status |
 |---|---|
 | The kernel enables hardware serial ports 0 and 2 (`cfg.uart=5`, also in the camera's own backup). Port 2 becomes `/dev/ttyAM1` | Verified |
-| `/dev/ttyAM1` is the port Sony's GPS driver uses. Nothing else that uses it was found | Verified / inferred |
-| The firmware's port 2 is the manual's `UART2`, so `/dev/ttyAM1` ends at shoe pins 11 and 12 | Inferred |
-| The processor pins are switched to serial use, not general-purpose use | **Open**; [shoe-test.md](shoe-test.md) answers it |
+| `/dev/ttyAM1` is the port Sony's GPS driver uses | Verified |
+| On the camera, `/dev/ttyAM1` is `uart2` at address `0xf2002000`, interrupt 152 | Verified on the camera |
+| It ends at shoe pins 11 (camera out) and 12 (camera in), which the manual calls `UART2` | Verified on the camera |
+| `/dev/ttyAM1` can't be used as it is: every access fails with error 5. The recorder program already holds interrupt 152 (`liro-152`), and Linux can't start the port without it | Error and interrupt owner verified on the camera; the link between them follows from the driver's code |
+| The recorder has its own driver for three serial ports, this one included | Verified in its code |
+| Something had set this port up for 9600 baud with even parity and interrupts on, then switched its clock off. That matches the recorder's driver, which two nearly identical parts of the recorder use at 9600 baud for short text messages (`#…*`). Their purpose is unknown | Port state verified on the camera; who set it up is inferred |
+| After a fresh start the port's clock is on (seen about 2 and 3 minutes after the start, with and without the plug). In an earlier session it was off. What switches it off is unknown | Verified on the camera |
+| The recorder had received no interrupt from the port in any of these sessions, so it sets the port up but does not seem to use it. It could still start to, so our program has to notice that | Count verified on the camera / inferred |
+| A program can reach the port's registers through `/dev/mem`, which this kernel does not restrict | Verified on the camera |
+| The port works under our control: 20 of 20 lines came back intact when joined inside the chip. It then sent 1500 bytes with the shoe empty and received none, and the camera kept working normally | Verified on the camera |
+| The port's input clock is 48 MHz, or 12 MHz if the low byte of `0xf2a31170` is `0x3f` | Verified in the recorder's code |
+| The processor pins are switched to serial use without any change by us. With 1 kΩ between pins 11 and 12, 186 of 600 lines sent at 115200 baud came back intact, in unbroken stretches of up to 17 seconds while the hand-held plug made contact. With an empty shoe, none came back | Verified on the camera ([test](shoe-test.md)) |
 | The signal level is about 3.15 V | Inferred from the processor's supply; measure it |
 | The recorder program answers a factory command named `MI_UART_LOOPBACK`, so Sony probably tests a serial link here in the factory | Inferred |
 
-**Decision:** the shoe is the link to the module. No firmware change is known to be needed. If the test fails because of the pin mode, try changing the mode from RAM before considering a flash.
+**Decision:** the shoe is the link to the module. The module's program in the camera has to work the port directly, as `shoetest` does, or take interrupt 152 from the recorder. Neither needs a flash. The [link test](shoe-test.md) has passed.
 
 ### Power from the shoe
 
